@@ -2,12 +2,12 @@
 
 <html dir="ltr" lang="en">
 <head>
-<meta name="piwalk-build" content="v18-13-13"/>
+<meta name="piwalk-build" content="v18-13-14"/>
  
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport">
 <meta content="#210842" name="theme-color"/>
-<title>Pi Walk Beta v18.13.13</title>
+<title>Pi Walk Beta v18.13.14</title>
 <style>
 :root{--bg:#10051f;--panel:#25103e;--panel2:#32134e;--purple:#a34cff;--gold:#edc45b;--white:#fff;--muted:#cbbbdc;--green:#62d58c;--blue:#62c9f4;--red:#f06c78}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#44206b 0,#160824 42%,#0d0418 100%);color:var(--white);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
@@ -957,7 +957,7 @@ body:not([data-current-page="wallet"]) #nav-wallet span{visibility:hidden}
 </style><!-- Pi Walk v18-13-11: approved 36-icon glass treatment; no Home version-history display. -->
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 
-<style id="pw-pi-signin-v18-13-13-style">
+<style id="pw-pi-signin-v18-13-14-style">
 .pw-pi-signin-card{margin-top:10px;border:1px solid rgba(237,196,91,.42);background:linear-gradient(145deg,rgba(63,34,91,.96),rgba(28,15,45,.98));}
 .pw-pi-signin-heading{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .pw-pi-signin-heading h2{margin:0 0 5px;color:#fff1c8;font-size:17px}
@@ -1267,7 +1267,7 @@ body.light .pw-pi-signin-heading h2{color:#45265f}
 <h2>ℹ️ درباره Pi Walk | About</h2>
 <p class="muted">اطلاعات معرفی پروژه و مشخصات مالکین</p>
 <div class="story-tx"><b>نام پروژه</b><strong>Pi Walk</strong></div>
-<div class="story-tx"><b>Version | نسخه</b><strong>v18-13-13</strong></div>
+<div class="story-tx"><b>Version | نسخه</b><strong>v18-13-14</strong></div>
 
 <div class="story-tx"><b>مالک پروژه | Project Owner</b><strong>Jahanbakhsh Valafar</strong></div>
 <div class="story-tx"><b>مالک پروژه | Project Co-Owner</b><strong>Sarai Nematisoldaragh</strong></div>
@@ -1883,13 +1883,16 @@ function pwCopyWhatsAppUsername(){
 }
 </script>
 
-<script id="pw-pi-signin-v18-13-13">
+<script id="pw-pi-signin-v18-13-14">
 (function(){
   'use strict';
   const CLIENT_ID = '-tyFHMt6w326G05YIWMk0jeQSg1sfL0gIEdGOvDsCX0';
+  const AUTH_URL = 'https://dqzfeopcjmnjwuwmkfjf.supabase.co/functions/v1/pi-auth';
   const STATUS_ID = 'pwPiSignInStatus';
   const BUTTON_ID = 'pwContinueWithPi';
   const STATE_KEY = 'piwalk_pi_oauth_state_v1';
+  const SESSION_TOKEN_KEY = 'piwalk_server_session_v1';
+  const SESSION_EXPIRY_KEY = 'piwalk_server_session_expires_v1';
   let piSdkInitialized = false;
 
   function setStatus(message, state) {
@@ -1899,15 +1902,15 @@ function pwCopyWhatsAppUsername(){
     el.dataset.state = state || 'info';
   }
 
-  function setIdentity(username) {
+  function setIdentity(username, piUid) {
     const panel = document.getElementById('pwPiIdentity');
     const text = document.getElementById('pwPiIdentityText');
     const button = document.getElementById(BUTTON_ID);
     if (text) text.textContent = 'Signed in with Pi Network as @' + username;
     if (panel) panel.hidden = false;
-    if (button) button.textContent = 'Continue with Pi Network';
-    setStatus('Pi identity verified by the Pi API. Secure Pi Walk server-session setup is the next integration step.', 'success');
-    window.piWalkPiIdentity = Object.freeze({ username });
+    if (button) { button.disabled = false; button.textContent = 'Continue with Pi Network'; }
+    setStatus('Your Pi identity has been verified and your secure Pi Walk session is ready.', 'success');
+    window.piWalkPiIdentity = Object.freeze({ username: username, piUid: piUid });
   }
 
   function createState() {
@@ -1919,7 +1922,6 @@ function pwCopyWhatsAppUsername(){
   }
 
   function getRedirectUri() {
-    // Must exactly match one of the Redirect URIs registered in Pi Developer Portal.
     return window.location.origin + window.location.pathname;
   }
 
@@ -1932,7 +1934,6 @@ function pwCopyWhatsAppUsername(){
     const accessToken = params.get('access_token');
     const oauthError = params.get('error');
     const errorDescription = params.get('error_description');
-    // Remove OAuth credentials from the visible URL and browser history immediately.
     window.history.replaceState(null, '', window.location.pathname + window.location.search);
 
     if (!expectedState || returnedState !== expectedState) {
@@ -1948,22 +1949,35 @@ function pwCopyWhatsAppUsername(){
       return;
     }
 
-    setStatus('Verifying your Pi identity…', 'info');
+    const button = document.getElementById(BUTTON_ID);
+    if (button) { button.disabled = true; button.textContent = 'Verifying with Pi Walk…'; }
+    setStatus('Securely verifying your Pi identity…', 'info');
     try {
-      const response = await fetch('https://api.minepi.com/v2/me', {
-        method: 'GET',
-        headers: { 'Authorization': 'Bearer ' + accessToken, 'Accept': 'application/json' },
-        cache: 'no-store'
+      const response = await fetch(AUTH_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ accessToken: accessToken }),
+        cache: 'no-store',
+        credentials: 'omit'
       });
-      if (!response.ok) throw new Error('Pi identity verification failed (HTTP ' + response.status + ').');
-      const me = await response.json();
-      if (!me || typeof me.uid !== 'string' || typeof me.username !== 'string' || !me.username.trim()) {
-        throw new Error('The Pi API response did not contain a valid user identity.');
+      let result = null;
+      try { result = await response.json(); } catch (_) {}
+      if (!response.ok || !result || result.success !== true || result.authenticated !== true ||
+          !result.user || typeof result.user.username !== 'string' || !result.user.username.trim() ||
+          typeof result.user.piUid !== 'string' || !result.session ||
+          typeof result.session.token !== 'string' || !result.session.token ||
+          typeof result.session.expiresAt !== 'string') {
+        const detail = result && typeof result.error === 'string' ? result.error : 'The server could not create a secure session.';
+        throw new Error(detail + ' (HTTP ' + response.status + ').');
       }
-      setIdentity(me.username.trim());
+      // Store only the Pi Walk session token. The Pi access token is never persisted.
+      window.sessionStorage.setItem(SESSION_TOKEN_KEY, result.session.token);
+      window.sessionStorage.setItem(SESSION_EXPIRY_KEY, result.session.expiresAt);
+      setIdentity(result.user.username.trim(), result.user.piUid);
     } catch (err) {
-      console.error('Pi Sign-In verification error:', err);
-      setStatus((err && err.message) ? err.message : 'Could not verify your Pi identity. Please try again.', 'error');
+      console.error('Pi Walk server sign-in error:', err);
+      if (button) { button.disabled = false; button.innerHTML = '<span aria-hidden="true">π</span> Continue with Pi Network'; }
+      setStatus((err && err.message) ? err.message : 'Could not complete secure Pi sign-in. Please try again.', 'error');
     }
   }
 
@@ -1978,23 +1992,12 @@ function pwCopyWhatsAppUsername(){
       window.sessionStorage.setItem(STATE_KEY, state);
       const redirectUri = getRedirectUri();
       if (!piSdkInitialized && typeof window.Pi.init === 'function') { window.Pi.init({ version: '2.0' }); piSdkInitialized = true; }
-      if (button) {
-        button.disabled = true;
-        button.textContent = 'Connecting to Pi Network…';
-      }
+      if (button) { button.disabled = true; button.textContent = 'Connecting to Pi Network…'; }
       setStatus('Redirecting to Pi Network for secure sign-in…', 'info');
-      window.Pi.signIn({
-        clientId: CLIENT_ID,
-        redirectUri: redirectUri,
-        scopes: ['username'],
-        state: state
-      });
+      window.Pi.signIn({ clientId: CLIENT_ID, redirectUri: redirectUri, scopes: ['username'], state: state });
     } catch (err) {
       window.sessionStorage.removeItem(STATE_KEY);
-      if (button) {
-        button.disabled = false;
-        button.innerHTML = '<span aria-hidden="true">π</span> Continue with Pi Network';
-      }
+      if (button) { button.disabled = false; button.innerHTML = '<span aria-hidden="true">π</span> Continue with Pi Network'; }
       setStatus((err && err.message) ? err.message : 'Could not start Pi Sign-In. Please try again.', 'error');
     }
   }
