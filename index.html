@@ -2,12 +2,12 @@
 
 <html dir="ltr" lang="en">
 <head>
-<meta content="v18-13-31" name="piwalk-build"/>
-<!-- Pi Walk v18-13-31: button states, Activity cleanup and English copy; carries forward all approved project decisions, treasury policy, and pi-auth secure-session bridge; no live treasury operations enabled. -->
+<meta content="v18-13-32" name="piwalk-build"/>
+<!-- Pi Walk v18-13-32: button states, Activity cleanup and English copy; carries forward all approved project decisions, treasury policy, and pi-auth secure-session bridge; no live treasury operations enabled. -->
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <meta content="#210842" name="theme-color"/>
-<title>Pi Walk Beta v18.13.31</title>
+<title>Pi Walk Beta v18.13.32</title>
 <style>
 :root{--bg:#10051f;--panel:#25103e;--panel2:#32134e;--purple:#a34cff;--gold:#edc45b;--white:#fff;--muted:#cbbbdc;--green:#62d58c;--blue:#62c9f4;--red:#f06c78}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#44206b 0,#160824 42%,#0d0418 100%);color:var(--white);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
@@ -387,7 +387,7 @@ nav[aria-label="منوی اصلی"] button:not(:has(span)){align-items:center}
 .pw-community-note{font-size:12px;line-height:1.7;color:var(--muted);margin:9px 0 0}
 @media(max-width:360px){.pw-community-features{grid-template-columns:1fr}}
 
-/* v18-13-31 — Home My Digital Shoes square visual shortcut */
+/* v18-13-32 — Home My Digital Shoes square visual shortcut */
 #home .pw-shoe-card{
   grid-template-columns:minmax(0,1fr) 112px!important;
   align-items:center!important;gap:12px!important;
@@ -1194,7 +1194,7 @@ document.addEventListener('DOMContentLoaded',function(){
 </style>
 <style id="pw-community-cleanup-v18-13-27b">#community #storyComposer .story-actions{display:flex;justify-content:flex-start}#community #storyComposer .story-actions .btn{min-width:160px}#community #storyComposer #storyStatus:empty{display:none}</style><style id="pw-activity-walking-moments-dedup-v18-13-27">
 #activity .page-accordion-list > .page-accordion-item:nth-child(6){display:none!important}
-</style><style id="pw-bottom-nav-glass-v18-13-31">
+</style><style id="pw-bottom-nav-glass-v18-13-32">
 /* Visual-only glass treatment for the existing five-item bottom navigation. */
 body>nav[aria-label="منوی اصلی"]{
   box-sizing:border-box;
@@ -1564,7 +1564,7 @@ body.light>nav[aria-label="منوی اصلی"] button.active{
 <h2>ℹ️ درباره Pi Walk | About</h2>
 <p class="muted">اطلاعات معرفی پروژه و مشخصات مالکین</p>
 <div class="story-tx"><b>نام پروژه</b><strong>Pi Walk</strong></div>
-<div class="story-tx"><b>Version</b><strong>v18-13-31</strong></div>
+<div class="story-tx"><b>Version</b><strong>v18-13-32</strong></div>
 <div class="story-tx"><b>مالک پروژه | Project Owner</b><strong>Jahanbakhsh Valafar</strong></div>
 <div class="story-tx"><b>مالک پروژه | Project Co-Owner</b><strong>Sarai Nematisoldaragh</strong></div>
 <div class="story-tx"><b>ایمیل تماس</b><strong><a href="mailto:piwalk.support@gmail.com">piwalk.support@gmail.com</a></strong></div>
@@ -2218,17 +2218,20 @@ function pwCopyWhatsAppUsername(){
  else{prompt(en?'Copy WhatsApp username:':'کپی شناسه واتساپ:',username);window.location.href='whatsapp://';}
 }
 </script>
-<script id="pw-pi-signin-v18-13-19-auth-bridge">
+<script id="pw-pi-signin-v18-13-32-auth-bridge">
 (function(){
   'use strict';
-  const CLIENT_ID = '-tyFHMt6w326G05YIWMk0jeQSg1sfL0gIEdGOvDsCX0';
+
+  // Pi Walk v18-13-32: Pi SDK authenticate flow + server-side pi-auth verification.
+  // Initial sign-in requests username only. wallet_address is a separate, explicit Wallet action.
   const AUTH_URL = 'https://dqzfeopcjmnjwuwmkfjf.supabase.co/functions/v1/pi-auth';
   const STATUS_ID = 'pwPiSignInStatus';
   const BUTTON_ID = 'pwContinueWithPi';
-  const STATE_KEY = 'piwalk_pi_oauth_state_v1';
   const SESSION_TOKEN_KEY = 'piwalk_server_session_v1';
   const SESSION_EXPIRY_KEY = 'piwalk_server_session_expires_v1';
-  let piSdkInitialized = false;
+
+  let piSdkInitPromise = null;
+  let signInInProgress = false;
   let verificationInProgress = false;
 
   function setStatus(message, state) {
@@ -2304,10 +2307,26 @@ function pwCopyWhatsAppUsername(){
     return result;
   }
 
+  async function initializePiSdk() {
+    if (piSdkInitPromise) return piSdkInitPromise;
+    piSdkInitPromise = (async function(){
+      if (!window.Pi || typeof window.Pi.init !== 'function') {
+        throw new Error('Pi SDK is not available. Open Pi Walk inside Pi Browser.');
+      }
+      await window.Pi.init({ version: '2.0' });
+      return true;
+    })().catch(function(error){
+      piSdkInitPromise = null;
+      throw error;
+    });
+    return piSdkInitPromise;
+  }
+
   async function verifyStoredSession(showStatus) {
     if (verificationInProgress) return false;
     const token = getSessionToken();
     if (!token) return false;
+
     verificationInProgress = true;
     try {
       if (showStatus) setStatus('Checking your secure Pi Walk session…', 'info');
@@ -2318,7 +2337,7 @@ function pwCopyWhatsAppUsername(){
           typeof pioneer.piUsername !== 'string' || !pioneer.piUsername.trim()) {
         throw new Error('The saved session is invalid. Please sign in again.');
       }
-      if (result.expiresAt) {
+      if (typeof result.expiresAt === 'string' && result.expiresAt) {
         window.sessionStorage.setItem(SESSION_EXPIRY_KEY, result.expiresAt);
       }
       setIdentity(pioneer.piUsername.trim(), pioneer.piUid, pioneer.pwcWalletId);
@@ -2334,117 +2353,82 @@ function pwCopyWhatsAppUsername(){
     }
   }
 
-  function createState() {
-    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
-    if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') throw new Error('Secure random generation is unavailable.');
-    const bytes = new Uint8Array(24);
-    window.crypto.getRandomValues(bytes);
-    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  function getRedirectUri() {
-    return window.location.origin + window.location.pathname;
-  }
-
-  async function handleCallback() {
-    if (!window.location.hash || !/(^|[&#])(access_token|error)=/.test(window.location.hash.slice(1))) return false;
-    const params = new URLSearchParams(window.location.hash.slice(1));
-    const returnedState = params.get('state');
-    const expectedState = window.sessionStorage.getItem(STATE_KEY);
-    window.sessionStorage.removeItem(STATE_KEY);
-    const accessToken = params.get('access_token');
-    const oauthError = params.get('error');
-    const errorDescription = params.get('error_description');
-    window.history.replaceState(null, '', window.location.pathname + window.location.search);
-
-    if (!expectedState || returnedState !== expectedState) {
-      setStatus('Sign-in could not be verified because the security state did not match. Please try again.', 'error');
-      setButtonReady();
-      return true;
-    }
-    if (oauthError) {
-      setStatus('Pi Sign-In was not completed: ' + (errorDescription || oauthError) + '.', 'error');
-      setButtonReady();
-      return true;
-    }
-    if (!accessToken) {
-      setStatus('Pi did not return an access token. Please try again.', 'error');
-      setButtonReady();
-      return true;
-    }
-
+  async function startSignIn() {
+    if (signInInProgress) return;
     const button = document.getElementById(BUTTON_ID);
-    if (button) { button.disabled = true; button.textContent = 'Verifying with Pi Walk…'; }
-    setStatus('Securely verifying your Pi identity…', 'info');
+    signInInProgress = true;
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Connecting to Pi Network…';
+    }
+    setStatus('Approve the username sign-in request in Pi Browser…', 'info');
+
     try {
-      // The Pi access token is sent once to the server and is never persisted in browser storage.
-      const result = await postAuth({ accessToken: accessToken });
+      await initializePiSdk();
+      if (!window.Pi || typeof window.Pi.authenticate !== 'function') {
+        throw new Error('Pi.authenticate is unavailable. Update Pi Browser and try again.');
+      }
+
+      // Deliberately request only username. Do not request wallet_address here.
+      const auth = await window.Pi.authenticate(['username'], function(){});
+      if (!auth || typeof auth.accessToken !== 'string' || !auth.accessToken ||
+          !auth.user || typeof auth.user.username !== 'string' || !auth.user.username.trim()) {
+        throw new Error('Pi returned an incomplete sign-in response. Please try again.');
+      }
+
+      if (button) button.textContent = 'Verifying with Pi Walk…';
+      setStatus('Securely verifying your Pi identity with Pi Walk…', 'info');
+
+      // The Pi access token is sent directly to the server and is never persisted in browser storage.
+      const result = await postAuth({ accessToken: auth.accessToken });
       const pioneer = result.pioneer;
       if (!pioneer || typeof pioneer.piUid !== 'string' ||
           typeof pioneer.piUsername !== 'string' || !pioneer.piUsername.trim() ||
           !result.session || typeof result.session.token !== 'string' ||
-          !result.session.token || typeof result.session.expiresAt !== 'string') {
-        throw new Error('The server response did not contain a valid profile and secure session.');
+          !result.session.token || typeof result.session.expiresAt !== 'string' ||
+          !result.session.expiresAt) {
+        throw new Error('The server response did not contain a valid verified profile and secure session.');
       }
+
       window.sessionStorage.setItem(SESSION_TOKEN_KEY, result.session.token);
       window.sessionStorage.setItem(SESSION_EXPIRY_KEY, result.session.expiresAt);
       setIdentity(pioneer.piUsername.trim(), pioneer.piUid, pioneer.pwcWalletId);
     } catch (err) {
-      console.error('Pi Walk server sign-in error:', err);
+      console.error('Pi Walk secure sign-in error:', err);
       setButtonReady();
       setStatus((err && err.message) ? err.message : 'Could not complete secure Pi sign-in. Please try again.', 'error');
-    }
-    return true;
-  }
-
-  function startSignIn() {
-    const button = document.getElementById(BUTTON_ID);
-    if (!window.Pi || typeof window.Pi.signIn !== 'function') {
-      setStatus('Pi Sign-In SDK is not available. Open Pi Walk in Pi Browser and try again.', 'error');
-      return;
-    }
-    try {
-      const state = createState();
-      window.sessionStorage.setItem(STATE_KEY, state);
-      const redirectUri = getRedirectUri();
-      if (!piSdkInitialized && typeof window.Pi.init === 'function') {
-        window.Pi.init({ version: '2.0' });
-        piSdkInitialized = true;
-      }
-      if (button) { button.disabled = true; button.textContent = 'Connecting to Pi Network…'; }
-      setStatus('Redirecting to Pi Network for secure sign-in…', 'info');
-      window.Pi.signIn({ clientId: CLIENT_ID, redirectUri: redirectUri, scopes: ['username'], state: state });
-    } catch (err) {
-      window.sessionStorage.removeItem(STATE_KEY);
-      setButtonReady();
-      setStatus((err && err.message) ? err.message : 'Could not start Pi Sign-In. Please try again.', 'error');
+    } finally {
+      signInInProgress = false;
     }
   }
 
   function init() {
     const button = document.getElementById(BUTTON_ID);
     if (!button) return;
-    if (window.Pi && typeof window.Pi.init === 'function' && !piSdkInitialized) {
-      try { window.Pi.init({ version: '2.0' }); piSdkInitialized = true; }
-      catch (err) { console.warn('Pi SDK initialization:', err); }
-    }
+
+    // Initialize once; sign-in also awaits this promise before authenticate().
+    initializePiSdk().then(function(){
+      setStatus('Pi Network is ready. You can sign in.', 'success');
+    }).catch(function(error){
+      console.warn('Pi SDK initialization:', error);
+      setStatus(error.message || 'Pi SDK could not initialize. Open Pi Walk in Pi Browser.', 'error');
+    });
+
     button.addEventListener('click', startSignIn);
     window.PiWalkAuth = Object.freeze({
       getSessionToken: getSessionToken,
       verifySession: function(){ return verifyStoredSession(true); },
       clearSession: clearStoredSession
     });
-    handleCallback().then(function(handled) {
-      if (!handled) verifyStoredSession(false);
-    }).catch(function(err) {
-      console.error('Pi Walk callback handling error:', err);
-      setButtonReady();
-      setStatus('Could not restore Pi Network sign-in. Please try again.', 'error');
-    });
+
+    verifyStoredSession(false);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-  else init();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
 })();
 </script>
 <script id="pw-tourism-init-v18-13-27">try{bindTourSearch();filterDestinations();}catch(e){console.warn("Tourism search initialization:",e);}</script></body></html>
