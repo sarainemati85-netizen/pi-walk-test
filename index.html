@@ -3,11 +3,11 @@
 <html dir="ltr" lang="en">
 <head>
 <meta content="v18-13-32" name="piwalk-build"/>
-<!-- Pi Walk v18-13-32: button states, Activity cleanup and English copy; carries forward all approved project decisions, treasury policy, and pi-auth secure-session bridge; no live treasury operations enabled. -->
+<!-- Pi Walk v18-13-32 development build from immutable v18-13-32; Pi username-only sign-in and server session bridge; wallet settlement remains disabled. -->
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <meta content="#210842" name="theme-color"/>
-<title>Pi Walk Beta v18.13.32</title>
+<title>Pi Walk Beta v18.13.31</title>
 <style>
 :root{--bg:#10051f;--panel:#25103e;--panel2:#32134e;--purple:#a34cff;--gold:#edc45b;--white:#fff;--muted:#cbbbdc;--green:#62d58c;--blue:#62c9f4;--red:#f06c78}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#44206b 0,#160824 42%,#0d0418 100%);color:var(--white);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
@@ -1336,7 +1336,7 @@ body.light>nav[aria-label="منوی اصلی"] button.active{
 <div class="pw-step-connect" id="stepConnectPanel">
 <div class="pw-step-connect-head"><b>📱 Phone Step Counter</b><span id="stepSensorBadge">Ready to connect</span></div>
 <p id="stepSensorStatus">Allow motion sensor access once to activate step counting. After that, counting starts automatically while Pi Walk is open. Keep your phone in a pocket close to your body.</p>
-<div class="pw-step-connect-actions"><button class="btn gold" id="startStepCounter" onclick="startPiWalkStepCounter()">Enable sensor and start automatically</button><button class="btn outline" disabled="" id="stopStepCounter" onclick="stopPiWalkStepCounter()" style="display:none">Stop</button></div>
+<div class="pw-step-connect-actions"><button class="btn gold" id="startStepCounter" onclick="startPiWalkStepCounter()">START</button><button class="btn outline" disabled="" id="stopStepCounter" onclick="stopPiWalkStepCounter()" style="display:none">Stop</button></div>
 </div>
 </div></div></section><section class="page-accordion-item"><button aria-expanded="false" class="page-accordion-trigger" onclick="togglePageSection(this)" type="button"><span class="pa-label"><img alt="" aria-hidden="true" class="pa-icon" src="data:image/webp;base64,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"/><span class="pa-index">2</span><span>Distance</span></span><span aria-hidden="true" class="pa-chevron">⌄</span></button><div class="page-accordion-content"><div class="tiles" style="margin-top:10px">
 <div class="tile" style="--accent:#62d58c"><div class="ico">📏</div><b>Distance</b><small>4.8 km*</small></div>
@@ -1390,11 +1390,11 @@ body.light>nav[aria-label="منوی اصلی"] button.active{
 <p>Connect your Pi Wallet to view your actual Pi balance. Pi account sign-in and Pi Wallet connection are separate.</p>
 </div>
 <div aria-label="Wallet actions" class="pw-wallet-actions">
-<button aria-disabled="true" class="pw-wallet-action receive" disabled="" type="button"><span>↓</span><b>Receive PWC</b></button>
-<button aria-disabled="true" class="pw-wallet-action send" disabled="" type="button"><span>↑</span><b>Send PWC</b></button>
-<button aria-disabled="true" class="pw-wallet-action swap" disabled="" type="button"><span>⇄</span><b>Swap</b></button>
+<button aria-disabled="true" class="pw-wallet-action convert" disabled="" type="button" title="Conversion will be enabled after secure server-side processing and verified liquidity are available"><span>⇄</span><b>Convert</b></button>
+<button aria-disabled="true" class="pw-wallet-action connect-pi" disabled="" type="button" title="Pi Wallet connection will be enabled after its secure server-side endpoint is ready"><span>π</span><b>Connect Pi Wallet</b></button>
 <button aria-disabled="true" class="pw-wallet-action staking" disabled="" type="button"><span>♙</span><b>Staking</b></button>
 </div>
+<p class="muted" style="margin:8px 2px;font-size:11px">Pi account sign-in and Pi Wallet connection are separate. Conversion is unavailable until verified liquidity and secure server-side settlement are ready.</p>
 <div class="panel visual-panel pw-wallet-id-card" id="pwcLocalWalletCard">
 <div class="pw-wallet-id-heading"><div><h2>شناسه کیف پول</h2><small id="pwcLocalWalletType">کیف پول داخلی PWC</small></div><span class="pw-wallet-id-mark">PWC ID</span></div>
 <code class="pwc-wallet-id" dir="ltr" id="pwcLocalWalletId">—</code>
@@ -2221,18 +2221,14 @@ function pwCopyWhatsAppUsername(){
 <script id="pw-pi-signin-v18-13-32-auth-bridge">
 (function(){
   'use strict';
-
-  // Pi Walk v18-13-32: Pi SDK authenticate flow + server-side pi-auth verification.
-  // Initial sign-in requests username only. wallet_address is a separate, explicit Wallet action.
   const AUTH_URL = 'https://dqzfeopcjmnjwuwmkfjf.supabase.co/functions/v1/pi-auth';
   const STATUS_ID = 'pwPiSignInStatus';
   const BUTTON_ID = 'pwContinueWithPi';
   const SESSION_TOKEN_KEY = 'piwalk_server_session_v1';
   const SESSION_EXPIRY_KEY = 'piwalk_server_session_expires_v1';
-
-  let piSdkInitPromise = null;
-  let signInInProgress = false;
+  let piSdkInitialized = false;
   let verificationInProgress = false;
+  let signInInProgress = false;
 
   function setStatus(message, state) {
     const el = document.getElementById(STATUS_ID);
@@ -2240,15 +2236,10 @@ function pwCopyWhatsAppUsername(){
     el.textContent = message;
     el.dataset.state = state || 'info';
   }
-
   function setButtonReady() {
     const button = document.getElementById(BUTTON_ID);
-    if (button) {
-      button.disabled = false;
-      button.innerHTML = '<span aria-hidden="true">π</span> Continue with Pi Network';
-    }
+    if (button) { button.disabled = false; button.innerHTML = '<span aria-hidden="true">π</span> Continue with Pi Network'; }
   }
-
   function setIdentity(username, piUid, pwcWalletId) {
     const panel = document.getElementById('pwPiIdentity');
     const text = document.getElementById('pwPiIdentityText');
@@ -2256,179 +2247,113 @@ function pwCopyWhatsAppUsername(){
     if (panel) panel.hidden = false;
     setButtonReady();
     setStatus('Your Pi identity has been verified and your secure Pi Walk session is ready.', 'success');
-    window.piWalkPiIdentity = Object.freeze({
-      username: username,
-      piUid: piUid,
-      pwcWalletId: pwcWalletId || null
-    });
+    window.piWalkPiIdentity = Object.freeze({ username, piUid, pwcWalletId: pwcWalletId || null });
   }
-
   function clearStoredSession() {
-    try {
-      window.sessionStorage.removeItem(SESSION_TOKEN_KEY);
-      window.sessionStorage.removeItem(SESSION_EXPIRY_KEY);
-    } catch (_) {}
+    try { sessionStorage.removeItem(SESSION_TOKEN_KEY); sessionStorage.removeItem(SESSION_EXPIRY_KEY); } catch (_) {}
     window.piWalkPiIdentity = null;
     const panel = document.getElementById('pwPiIdentity');
     if (panel) panel.hidden = true;
     setButtonReady();
   }
-
   function getSessionToken() {
     try {
-      const token = window.sessionStorage.getItem(SESSION_TOKEN_KEY);
-      const expiry = window.sessionStorage.getItem(SESSION_EXPIRY_KEY);
-      if (!token || !expiry || Date.parse(expiry) <= Date.now()) {
-        clearStoredSession();
-        return null;
-      }
+      const token = sessionStorage.getItem(SESSION_TOKEN_KEY);
+      const expiry = sessionStorage.getItem(SESSION_EXPIRY_KEY);
+      if (!token || !expiry || !Number.isFinite(Date.parse(expiry)) || Date.parse(expiry) <= Date.now()) { clearStoredSession(); return null; }
       return token;
-    } catch (_) {
-      return null;
-    }
+    } catch (_) { return null; }
   }
-
   async function postAuth(payload) {
-    const response = await fetch(AUTH_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload),
-      cache: 'no-store',
-      credentials: 'omit'
-    });
-    let result = null;
-    try { result = await response.json(); } catch (_) {}
-    if (!response.ok || !result || result.ok !== true) {
-      const detail = result && typeof result.error === 'string'
-        ? result.error
-        : 'The authentication server could not complete the request.';
-      throw new Error(detail + ' (HTTP ' + response.status + ').');
-    }
-    return result;
-  }
-
-  async function initializePiSdk() {
-    if (piSdkInitPromise) return piSdkInitPromise;
-    piSdkInitPromise = (async function(){
-      if (!window.Pi || typeof window.Pi.init !== 'function') {
-        throw new Error('Pi SDK is not available. Open Pi Walk inside Pi Browser.');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch(AUTH_URL, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload), cache: 'no-store', credentials: 'omit', signal: controller.signal
+      });
+      let result = null;
+      try { result = await response.json(); } catch (_) {}
+      if (!response.ok || !result || result.ok !== true) {
+        const detail = result && typeof result.error === 'string' ? result.error : 'The authentication server could not complete the request.';
+        throw new Error(detail + ' (HTTP ' + response.status + ').');
       }
-      await window.Pi.init({ version: '2.0' });
-      return true;
-    })().catch(function(error){
-      piSdkInitPromise = null;
+      return result;
+    } catch (error) {
+      if (error && error.name === 'AbortError') throw new Error('Pi Walk authentication timed out. Please try again.');
       throw error;
-    });
-    return piSdkInitPromise;
+    } finally { clearTimeout(timer); }
   }
-
   async function verifyStoredSession(showStatus) {
     if (verificationInProgress) return false;
     const token = getSessionToken();
     if (!token) return false;
-
     verificationInProgress = true;
     try {
       if (showStatus) setStatus('Checking your secure Pi Walk session…', 'info');
       const result = await postAuth({ action: 'verify-session', sessionToken: token });
-      const pioneer = result.pioneer;
-      if (result.authenticated !== true || !pioneer ||
-          typeof pioneer.piUid !== 'string' ||
-          typeof pioneer.piUsername !== 'string' || !pioneer.piUsername.trim()) {
-        throw new Error('The saved session is invalid. Please sign in again.');
-      }
-      if (typeof result.expiresAt === 'string' && result.expiresAt) {
-        window.sessionStorage.setItem(SESSION_EXPIRY_KEY, result.expiresAt);
-      }
-      setIdentity(pioneer.piUsername.trim(), pioneer.piUid, pioneer.pwcWalletId);
+      const p = result.pioneer;
+      if (result.authenticated !== true || !p || typeof p.piUid !== 'string' || typeof p.piUsername !== 'string' || !p.piUsername.trim()) throw new Error('The saved session is invalid.');
+      if (typeof result.expiresAt === 'string') sessionStorage.setItem(SESSION_EXPIRY_KEY, result.expiresAt);
+      setIdentity(p.piUsername.trim(), p.piUid, p.pwcWalletId);
       return true;
-    } catch (err) {
+    } catch (_) {
       clearStoredSession();
-      if (showStatus) {
-        setStatus('Your previous secure session is no longer valid. Please continue with Pi Network.', 'info');
-      }
+      if (showStatus) setStatus('Your previous secure session is no longer valid. Please continue with Pi Network.', 'info');
       return false;
-    } finally {
-      verificationInProgress = false;
-    }
+    } finally { verificationInProgress = false; }
   }
-
+  function initPiSdk() {
+    if (!window.Pi || typeof window.Pi.init !== 'function') throw new Error('Pi Sign-In SDK is not available. Open Pi Walk in Pi Browser and try again.');
+    if (!piSdkInitialized) { window.Pi.init({ version: '2.0' }); piSdkInitialized = true; }
+  }
+  function onIncompletePaymentFound(payment) {
+    // Sign-in requests username only; this callback is retained for SDK compatibility and never processes payments.
+    console.info('Pi SDK reported an incomplete payment reference during sign-in.', payment && payment.identifier ? 'Reference available.' : '');
+  }
   async function startSignIn() {
     if (signInInProgress) return;
     const button = document.getElementById(BUTTON_ID);
     signInInProgress = true;
-    if (button) {
-      button.disabled = true;
-      button.textContent = 'Connecting to Pi Network…';
-    }
-    setStatus('Approve the username sign-in request in Pi Browser…', 'info');
-
     try {
-      await initializePiSdk();
-      if (!window.Pi || typeof window.Pi.authenticate !== 'function') {
-        throw new Error('Pi.authenticate is unavailable. Update Pi Browser and try again.');
+      initPiSdk();
+      if (button) { button.disabled = true; button.textContent = 'Connecting to Pi Network…'; }
+      setStatus('Requesting permission for your Pi username only…', 'info');
+      const authResult = await window.Pi.authenticate(['username'], onIncompletePaymentFound);
+      const accessToken = authResult && authResult.accessToken;
+      const user = authResult && authResult.user;
+      if (typeof accessToken !== 'string' || !accessToken || accessToken.length > 10000 || !user || typeof user.uid !== 'string' || !user.uid || typeof user.username !== 'string' || !user.username.trim()) {
+        throw new Error('Pi Network did not return a valid identity and access token. Please try again.');
       }
-
-      // Deliberately request only username. Do not request wallet_address here.
-      const auth = await window.Pi.authenticate(['username'], function(){});
-      if (!auth || typeof auth.accessToken !== 'string' || !auth.accessToken ||
-          !auth.user || typeof auth.user.username !== 'string' || !auth.user.username.trim()) {
-        throw new Error('Pi returned an incomplete sign-in response. Please try again.');
-      }
-
-      if (button) button.textContent = 'Verifying with Pi Walk…';
       setStatus('Securely verifying your Pi identity with Pi Walk…', 'info');
-
-      // The Pi access token is sent directly to the server and is never persisted in browser storage.
-      const result = await postAuth({ accessToken: auth.accessToken });
-      const pioneer = result.pioneer;
-      if (!pioneer || typeof pioneer.piUid !== 'string' ||
-          typeof pioneer.piUsername !== 'string' || !pioneer.piUsername.trim() ||
-          !result.session || typeof result.session.token !== 'string' ||
-          !result.session.token || typeof result.session.expiresAt !== 'string' ||
-          !result.session.expiresAt) {
-        throw new Error('The server response did not contain a valid verified profile and secure session.');
+      // The Pi access token is sent only to the backend and is never stored in browser storage.
+      const result = await postAuth({ accessToken });
+      const p = result.pioneer;
+      if (!p || typeof p.piUid !== 'string' || typeof p.piUsername !== 'string' || !p.piUsername.trim() ||
+          p.piUid !== user.uid || p.piUsername.trim() !== user.username.trim() ||
+          !result.session || typeof result.session.token !== 'string' || !result.session.token || typeof result.session.expiresAt !== 'string') {
+        throw new Error('The server identity did not match the Pi SDK identity. Sign-in was stopped.');
       }
-
-      window.sessionStorage.setItem(SESSION_TOKEN_KEY, result.session.token);
-      window.sessionStorage.setItem(SESSION_EXPIRY_KEY, result.session.expiresAt);
-      setIdentity(pioneer.piUsername.trim(), pioneer.piUid, pioneer.pwcWalletId);
+      sessionStorage.setItem(SESSION_TOKEN_KEY, result.session.token);
+      sessionStorage.setItem(SESSION_EXPIRY_KEY, result.session.expiresAt);
+      setIdentity(p.piUsername.trim(), p.piUid, p.pwcWalletId);
     } catch (err) {
-      console.error('Pi Walk secure sign-in error:', err);
+      console.error('Pi Walk server sign-in error:', err);
       setButtonReady();
       setStatus((err && err.message) ? err.message : 'Could not complete secure Pi sign-in. Please try again.', 'error');
-    } finally {
-      signInInProgress = false;
-    }
+    } finally { signInInProgress = false; }
   }
-
   function init() {
     const button = document.getElementById(BUTTON_ID);
     if (!button) return;
-
-    // Initialize once; sign-in also awaits this promise before authenticate().
-    initializePiSdk().then(function(){
-      setStatus('Pi Network is ready. You can sign in.', 'success');
-    }).catch(function(error){
-      console.warn('Pi SDK initialization:', error);
-      setStatus(error.message || 'Pi SDK could not initialize. Open Pi Walk in Pi Browser.', 'error');
-    });
-
+    if (window.Pi && typeof window.Pi.init === 'function') {
+      try { initPiSdk(); } catch (err) { console.warn('Pi SDK initialization:', err); }
+    }
     button.addEventListener('click', startSignIn);
-    window.PiWalkAuth = Object.freeze({
-      getSessionToken: getSessionToken,
-      verifySession: function(){ return verifyStoredSession(true); },
-      clearSession: clearStoredSession
-    });
-
+    window.PiWalkAuth = Object.freeze({ getSessionToken, verifySession: function(){ return verifyStoredSession(true); }, clearSession: clearStoredSession });
     verifyStoredSession(false);
   }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
-  } else {
-    init();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 })();
 </script>
 <script id="pw-tourism-init-v18-13-27">try{bindTourSearch();filterDestinations();}catch(e){console.warn("Tourism search initialization:",e);}</script></body></html>
